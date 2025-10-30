@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Scan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #000;
+            color: #0f0;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .scan-line {
+            position: absolute;
+            height: 6px;
+            width: 100%;
+            background: linear-gradient(to bottom, rgba(0,255,0,0.4), transparent);
+            top: 0;
+            animation: scan 4s linear infinite;
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .container {
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .terminal {
+            background-color: rgba(0, 20, 0, 0.8);
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            padding: 20px;
+            height: 80vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .output {
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .command {
+            color: #0f0;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+        }
+        
+        .error {
+            color: #f00;
+            animation: blink 0.5s infinite;
+        }
+        
+        .glitch-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.1);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); }
+            40% { transform: translate(-5px, -5px); }
+            60% { transform: translate(5px, 5px); }
+            80% { transform: translate(5px, -5px); }
+            100% { transform: translate(0); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #002200;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #0f0;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .button {
+            background-color: #003300;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        
+        .button:hover {
+            background-color: #004400;
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="glitch-effect" id="glitchEffect"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>SYSTEM SECURITY SCAN</h1>
+            <p>Initializing threat detection protocol...</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="terminal">
+            <div class="output" id="output"></div>
+        </div>
+        
+        <button class="button" id="stopButton">TERMINATE SCAN</button>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const glitchEffect = document.getElementById('glitchEffect');
+        const progress = document.getElementById('progress');
+        const stopButton = document.getElementById('stopButton');
+        
+        const messages = [
+            "Initializing system scan...",
+            "Checking core system integrity...",
+            "Scanning memory sectors...",
+            "Analyzing running processes...",
+            "Checking network connections...",
+            "WARNING: Suspicious activity detected!",
+            "ERROR: 0x8007007E - Unexpected malware detected!",
+            "CRITICAL: System security compromised!",
+            "Attempting to quarantine threat...",
+            "FAILED: Threat resistance detected!",
+            "ALERT: Malware is disrupting system processes!",
+            "WARNING: System instability detected!",
+            "ERROR: Memory access violation!",
+            "CRITICAL: System files may have been compromised!",
+            "Attempting to restore from backup...",
+            "Network security breached!",
+            "Data transmission intercepted!",
+            "System integrity at risk!",
+            "Emergency protocols activated!",
+            "Contacting security services...",
+            "Connection failed!",
+            "Rerouting security channels...",
+            "Initializing countermeasures...",
+            "Threat neutralization in progress..."
+        ];
+        
+        let messageIndex = 0;
+        let glitchInterval;
+        let progressValue = 0;
+        
+        function addCommand(text) {
+            const command = document.createElement('div');
+            command.className = 'command';
+            command.textContent = text;
+            output.appendChild(command);
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function triggerGlitch() {
+            glitchEffect.style.opacity = '0.7';
+            document.body.style.animation = 'glitch 0.3s';
+            
+            setTimeout(() => {
+                glitchEffect.style.opacity = '0';
+                document.body.style.animation = 'none';
+            }, 500);
+        }
+        
+        function updateProgress() {
+            progressValue += Math.random() * 5;
+            if (progressValue > 100) progressValue = 100;
+            progress.style.width = progressValue + '%';
+        }
+        
+        function simulateScan() {
+            if (messageIndex < messages.length) {
+                addCommand(messages[messageIndex]);
+                
+                // Add error class to error messages
+                if (messages[messageIndex].includes('ERROR') || 
+                    messages[messageIndex].includes('WARNING') || 
+                    messages[messageIndex].includes('CRITICAL') ||
+                    messages[messageIndex].includes('FAILED')) {
+                    const commands = document.querySelectorAll('.command');
+                    commands[commands.length - 1].classList.add('error');
+                    
+                    // Trigger glitch effect for error messages
+                    triggerGlitch();
+                }
+                
+                messageIndex++;
+                updateProgress();
+                
+                // Random interval between messages for more realism
+                const delay = Math.floor(Math.random() * 1500) + 500;
+                setTimeout(simulateScan, delay);
+            } else {
+                // Restart messages
+                messageIndex = 5; // Start from warning messages
+                setTimeout(simulateScan, 1000);
+            }
+        }
+        
+        // Start the simulation
+        setTimeout(simulateScan, 1000);
+        
+        // Set up glitch interval (every 5 seconds)
+        glitchInterval = setInterval(triggerGlitch, 5000);
+        
+        // Stop button functionality
+        stopButton.addEventListener('click', () => {
+            clearInterval(glitchInterval);
+            addCommand("Scan terminated by user.");
+            addCommand("System restoring...");
+            
+            setTimeout(() => {
+                progressValue = 100;
+                progress.style.width = '100%';
+                addCommand("System restored successfully!");
+                addCommand("It is now safe to close this window.");
+            }, 2000);
+        });
+        
+        // Initial messages
+        addCommand("> security_scan.exe --full-system --threat-level=high");
+        addCommand("Initializing advanced threat detection...");
+    </script>
+</body>
+</html>

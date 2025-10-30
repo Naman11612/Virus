@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM BREACH DETECTED</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #000;
+            color: #0f0;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        #container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+        
+        .terminal {
+            background-color: rgba(0, 15, 0, 0.8);
+            border: 2px solid #0f0;
+            border-radius: 8px;
+            padding: 25px;
+            width: 90%;
+            max-width: 900px;
+            height: 70vh;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+        }
+        
+        .output {
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 15px;
+        }
+        
+        .command {
+            color: #0f0;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            text-shadow: 0 0 5px #0f0;
+            line-height: 1.4;
+        }
+        
+        .error {
+            color: #f00;
+            animation: blink 0.5s infinite;
+            text-shadow: 0 0 5px #f00;
+        }
+        
+        .warning {
+            color: #ff0;
+            text-shadow: 0 0 5px #ff0;
+        }
+        
+        .success {
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0;
+        }
+        
+        .critical {
+            color: #f00;
+            text-shadow: 0 0 8px #f00;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #0f0;
+            text-shadow: 0 0 12px #0f0;
+            position: relative;
+            z-index: 20;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            letter-spacing: 4px;
+            animation: titleGlitch 8s infinite;
+            margin-bottom: 10px;
+        }
+        
+        .progress-container {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            width: 90%;
+            max-width: 900px;
+        }
+        
+        .progress-text {
+            margin-right: 20px;
+            min-width: 220px;
+            font-size: 1.1em;
+        }
+        
+        .progress-bar {
+            height: 25px;
+            flex-grow: 1;
+            background-color: #001100;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #0f0;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #0f0, #0a0);
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 15px #0f0;
+        }
+        
+        .button {
+            background-color: #002200;
+            color: #0f0;
+            border: 2px solid #0f0;
+            padding: 15px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 25px;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+            z-index: 20;
+            position: relative;
+        }
+        
+        .button:hover {
+            background-color: #004400;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.7);
+        }
+        
+        /* Animation effects */
+        .scan-line {
+            position: fixed;
+            height: 10px;
+            width: 100%;
+            background: linear-gradient(to bottom, rgba(0,255,0,0.7), transparent);
+            top: 0;
+            animation: scan 3s linear infinite;
+            z-index: 5;
+            pointer-events: none;
+        }
+        
+        .glitch-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 15;
+            background: rgba(255, 0, 0, 0.3);
+            mix-blend-mode: lighten;
+        }
+        
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.3;
+        }
+        
+        .hacker-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                transparent 0px,
+                rgba(0, 20, 0, 0.15) 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        .hex-code {
+            position: fixed;
+            color: #0f0;
+            font-size: 12px;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 3;
+        }
+        
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 4;
+        }
+        
+        /* Animations */
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        @keyframes titleGlitch {
+            0%, 100% { text-shadow: 0 0 12px #0f0; transform: translate(0); opacity: 1; }
+            93% { text-shadow: 0 0 12px #0f0; transform: translate(0); opacity: 1; }
+            94% { text-shadow: 5px 5px 0 #f00; transform: translate(-5px, -5px); opacity: 0.8; }
+            95% { text-shadow: -5px -5px 0 #00f; transform: translate(5px, 5px); opacity: 0.8; }
+            96% { text-shadow: 0 0 12px #0f0; transform: translate(0); opacity: 1; }
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); opacity: 0; }
+            5% { transform: translate(-8px, -8px); opacity: 0.8; }
+            10% { transform: translate(8px, 8px); opacity: 0.8; }
+            15% { transform: translate(-8px, -8px); opacity: 0.8; }
+            20% { transform: translate(0); opacity: 0; }
+            100% { transform: translate(0); opacity: 0; }
+        }
+        
+        @keyframes shake {
+            0% { transform: translate(0); }
+            10% { transform: translate(-8px, -8px); }
+            20% { transform: translate(8px, 8px); }
+            30% { transform: translate(-8px, 8px); }
+            40% { transform: translate(8px, -8px); }
+            50% { transform: translate(-8px, -8px); }
+            60% { transform: translate(8px, 8px); }
+            70% { transform: translate(-8px, 8px); }
+            80% { transform: translate(8px, -8px); }
+            90% { transform: translate(-8px, -8px); }
+            100% { transform: translate(0); }
+        }
+        
+        @keyframes slowPulse {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+            100% { opacity: 0.3; }
+        }
+        
+        @keyframes quickPulse {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.9; }
+            100% { opacity: 0.3; }
+        }
+        
+        .fullscreen-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(0, 34, 0, 0.7);
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 100;
+        }
+        
+        .volume-control {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            background-color: rgba(0, 34, 0, 0.7);
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #0f0;
+        }
+        
+        .volume-control span {
+            margin-right: 10px;
+        }
+        
+        .volume-control input {
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="glitch-effect" id="glitchEffect"></div>
+    <div class="matrix-rain" id="matrixRain"></div>
+    <div class="hacker-overlay"></div>
+    <div class="noise-overlay"></div>
+    
+    <div id="container">
+        <div class="header">
+            <h1>CRITICAL SYSTEM BREACH</h1>
+            <p>EMERGENCY CONTAINMENT PROTOCOL ACTIVATED</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">Initializing emergency response...</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+        
+        <div class="terminal">
+            <div class="output" id="output"></div>
+        </div>
+        
+        <button class="button" id="stopButton">ACTIVATE COUNTERMEASURES</button>
+    </div>
+
+    <button class="fullscreen-button" id="fullscreenButton">TOGGLE FULLSCREEN</button>
+    
+    <div class="volume-control">
+        <span>VOLUME:</span>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.5">
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const glitchEffect = document.getElementById('glitchEffect');
+        const progress = document.getElementById('progress');
+        const progressText = document.getElementById('progressText');
+        const stopButton = document.getElementById('stopButton');
+        const matrixRain = document.getElementById('matrixRain');
+        const fullscreenButton = document.getElementById('fullscreenButton');
+        const volumeSlider = document.getElementById('volumeSlider');
+        
+        // Audio elements
+        const glitchSound = new Audio("data:audio/wav;base64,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");
+        const alertSound = new Audio("data:audio/wav;base64,UklGRoIGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUIGAAAAg4yFbVtfdJivrJBhNjVgodDbq2EcBStztvHInmYpABQdQ4bB7tiybjUABipzoOPt2r+HUyEAABgydrDg8N7DfUkAABIZM3iv4/TkzJBbNgAAChIydKvg8+XNkFs2AAAKEjJ0q+Dz5c2QWzYAABwtbKXb8OXNkFs2AAAeLmul2/DlzZBbNgAAIC9spdvw5c2QWzYAACExbKXb8OXNkFs2AAAiMmyl2/DlzZBbNgAAIzNspdvw5c2QWzYAACQ0bKXb8OXNkFs2AAAlNWyl2/DlzZBbNgAAJjZspdvw5c2QWzYAACc3bKXb8OXNkFs2AAAoOGyl2/DlzZBbNgAAKTlspdvw5c2QWzYAACo6bKXb8OXNkFs2AAArO2yl2/DlzZBbNgAALDxspdvw5c2QWzYAAC09bKXb8OXNkFs2AAAuPmyk2+/kzZBbNgAALz9spNvv5M2QWzYAADBAbKTb7+TNkFs2AAAxQWyk2+/kzZBbNgAAMkFsoNvu5M2QWzYAADNCbJ/b7uTNkFs2AAA0Q2yf2+7kzZBbNgAANURsntvu5M2QWzYAADZFbJ7b7uTNkFs2AAA3Rmyc2+7kzZBbNgAAOEdsm9vu5M2QWzYAADlIbJvb7uTNkFs2AAA6SWya2+7kzZBbNgAAO0psmtvu5M2QWzYAADxLbJnb7uTNkFs2AAA9TGyZ2+7kzZBbNgAAPk1smNvu5M2QWzYAAD9ObJjb7uTNkFs2AABAT2yY2+7kzZBbNgAAQVBsl9vu5M2QWzYAAEJRbJfb7uTNkFs2AABDUmyW2+7kzZBbNgAARFNsljvu5M2QWzYAAEVUbJU77uTNkFs2AABGVWyUO+7kzZBbNgAAR1Zskzvu5M2QWzYAAEhXbJI77uTNkFs2AABJWGyRO+7kzZBbNgAASllskDvu5M2QWzYAAEtZbI877uTNkFs2AABMWmyOO+7kzZBbNgAATVtsjTvu5M2QWzYAAE5cbIw77uTNkFs2AABPXWyLO+7kzZBbNgAAUF5sijvu5M2QWzYAAFFfbIk77uTNkFs2AABSYGyIO+7kzZBbNgAAU2Fshzvu5M2QWzYAAFRibIY77uTNkFs2AABVY2yFO+7kzZBbNgAAVmRshDvu5M2QWzYA");
+        const breachSound = new Audio("data:audio/wav;base64,UklGRkAGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YgAGAACBhYqFbVtfdJivrJBhNjVgodDbq2EcBStztvHInmYpABQdQ4bB7tiybjUABipzoOPt2r+HUyEAABgydrDg8N7DfUkAABIZM3iv4/TkzJBbNgAAChIydKvg8+XNkFs2AAAKEjJ0q+Dz5c2QWzYAABwtbKXb8OXNkFs2AAAeLmul2/DlzZBbNgAAIC9spdvw5c2QWzYAACExbKXb8OXNkFs2AAAiMmyl2/DlzZBbNgAAIzNspdvw5c2QWzYAACQ0bKXb8OXNkFs2AAAlNWyl2/DlzZBbNgAAJjZspdvw5c2QWzYAACc3bKXb8OXNkFs2AAAoOGyl2/DlzZBbNgAAKTlspdvw5c2QWzYAACo6bKXb8OXNkFs2AAArO2yl2/DlzZBbNgAALDxspdvw5c2QWzYAAC09bKXb8OXNkFs2AAAuPmyk2+/kzZBbNgAALz9spNvv5M2QWzYAADBAbKTb7+TNkFs2AAAxQWyk2+/kzZBbNgAAMkFsoNvu5M2QWzYAADNCbJ/b7uTNkFs2AAA0Q2yf2+7kzZBbNgAANURsntvu5M2QWzYAADZFbJ7b7uTNkFs2AAA3Rmyc2+7kzZBbNgAAOEdsm9vu5M2QWzYAADlIbJvb7uTNkFs2AAA6SWya2+7kzZBbNgAAO0psmtvu5M2QWzYAADxLbJnb7uTNkFs2AAA9TGyZ2+7kzZBbNgAAPk1smNvu5M2QWzYAAD9ObJjb7uTNkFs2AABAT2yY2+7kzZBbNgAAQVBsl9vu5M2QWzYAAEJRbJfb7uTNkFs2AABDUmyW2+7kzZBbNgAARFNsljvu5M2QWzYAAEVUbJU77uTNkFs2AABGVWyUO+7kzZBbNgAAR1Zskzvu5M2QWzYAAEhXbJI77uTNkFs2AABJWGyRO+7kzZBbNgAASllskDvu5M2QWzYAAEtZbI877uTNkFs2AABMWmyOO+7kzZBbNgAATVtsjTvu5M2QWzYAAE5cbIw77uTNkFs2AABPXWyLO+7k");
+        const successSound = new Audio("data:audio/wav;base64,UklGRlwGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YlgGAACBhYqFbVtfdJivrJBhNjVgodDbq2EcBStztvHInmYpABQdQ4bB7tiybjUABipzoOPt2r+HUyEAABgydrDg8N7DfUkAABIZM3iv4/TkzJBbNgAAChIydKvg8+XNkFs2AAAKEjJ0q+Dz5c2QWzYAABwtbKXb8OXNkFs2AAAeLmul2/DlzZBbNgAAIC9spdvw5c2QWzYAACExbKXb8OXNkFs2AAAiMmyl2/DlzZBbNgAAIzNspdvw5c2QWzYAACQ0bKXb8OXNkFs2AAAlNWyl2/DlzZBbNgAAJjZspdvw5c2QWzYAACc3bKXb8OXNkFs2AAAoOGyl2/DlzZBbNgAAKTlspdvw5c2QWzYAACo6bKXb8OXNkFs2AAArO2yl2/DlzZBbNgAALDxspdvw5c2QWzYAAC09bKXb8OXNkFs2AAAuPmyk2+/kzZBbNgAALz9spNvv5M2QWzYAADBAbKTb7+TNkFs2AAAxQWyk2+/kzZBbNgAAMkFsoNvu5M2QWzYAADNCbJ/b7uTNkFs2AAA0Q2yf2+7kzZBbNgAANURsntvu5M2QWzYAADZFbJ7b7uTNkFs2AAA3Rmyc2+7kzZBbNgAAOEdsm9vu5M2QWzYAADlIbJvb7uTNkFs2AAA6SWya2+7kzZBbNgAAO0psmtvu5M2QWzYAADxLbJnb7uTNkFs2AAA9TGyZ2+7kzZBbNgAAPk1smNvu5M2QWzYAAD9ObJjb7uTNkFs2AABAT2yY2+7kzZBbNgAAQVBsl9vu5M2QWzYAAEJRbJfb7uTNkFs2AABDUmyW2+7kzZBbNgAARFNsljvu5M2QWzYAAEVUbJU77uTNkFs2AABGVWyUO+7kzZBbNgAAR1Zskzvu5M2QWzYAAEhXbJI77uTNkFs2AABJWGyRO+7kzZBbNgAASllskDvu5M2QWzYAAEtZbI877uTNkFs2AABMWmyOO+7kzZBbNgAATVtsjTvu5M2QWzYAAE5cbIw77uTNkFs2AABPXWyLO+7kzZBbNgAAUF5sijvu5M2QWzYAAFFfbIk77uTNkFs2AABSYGyIO+7kzZBbNgAAU2Fshzvu5M2QWzYAAFRibIY77uTNkFs2AABVY2yFO+7kzZBbNgAAVmRshDvu5M2QWzYA");
+        
+        // Set up audio
+        [glitchSound, alertSound, breachSound, successSound].forEach(sound => {
+            sound.volume = 0.5;
+            sound.preload = "auto";
+        });
+        
+        // Create matrix rain effect
+        function createMatrixRain() {
+            const characters = '01010101abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@*';
+            const fontSize = 16;
+            const columns = Math.floor(window.innerWidth / fontSize);
+            const drops = [];
+            
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.floor(Math.random() * -100);
+            }
+            
+            function draw() {
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.canvas.width = window.innerWidth;
+                ctx.canvas.height = window.innerHeight;
+                matrixRain.appendChild(ctx.canvas);
+                
+                function rain() {
+                    ctx.fillStyle = 'rgba(0, 10, 0, 0.06)';
+                    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                    
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = `${fontSize}px monospace`;
+                    
+                    for (let i = 0; i < drops.length; i++) {
+                        const text = characters[Math.floor(Math.random() * characters.length)];
+                        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                        
+                        if (drops[i] * fontSize > ctx.canvas.height && Math.random() > 0.975) {
+                            drops[i] = 0;
+                        }
+                        
+                        drops[i]++;
+                    }
+                }
+                
+                setInterval(rain, 33);
+            }
+            
+            draw();
+        }
+        
+        // Create hex codes in background
+        function createHexCodes() {
+            for (let i = 0; i < 70; i++) {
+                const hex = document.createElement('div');
+                hex.className = 'hex-code';
+                hex.textContent = Math.random().toString(16).toUpperCase().substring(2, 10);
+                hex.style.left = `${Math.random() * 100}%`;
+                hex.style.top = `${Math.random() * 100}%`;
+                hex.style.animation = `slowPulse ${5 + Math.random() * 10}s infinite`;
+                document.body.appendChild(hex);
+            }
+        }
+        
+
+const messages = [
+    "[ALERT] Unauthorized access detected!",
+    "[CRITICAL] Security perimeter breached!",
+    "[WARNING] Intrusion attempt in progress!",
+    "[INFO] Deploying countermeasures...",
+    "[ERROR] Countermeasures failed!",
+    "[ALERT] System integrity compromised!",
+    "[CRITICAL] Data exfiltration detected!",
+    "[WARNING] Kernel memory accessed!",
+    "[INFO] Tracing intrusion source...",
+    "[ERROR] Trace blocked by anti-forensics!",
+    "[ALERT] Data encryption in progress!",
+    "[CRITICAL] Ransomware payload detected!",
+    "[WARNING] System files modified!",
+    "[INFO] Attempting to restore from backup...",
+    "[ERROR] Backup system compromised!",
+    "[ALERT] Network security bypassed!",
+    "[CRITICAL] Admin privileges obtained!",
+    "[WARNING] Security logs erased!",
+    "[INFO] Emergency lockdown initiated...",
+    "[SUCCESS] Lockdown successful.",
+    "[CRITICAL] Intruder still active!",
+    "[ERROR] Unable to regain control!",
+    "[WARNING] System instability detected!",
+    "[INFO] Notifying administrator...",
+    "[CRITICAL] Physical access required!",
+    "[ERROR] Remote access disabled!",
+    "[ALERT] System shutting down...",
+    "[SUCCESS] Countermeasures deployed.",
+    "[INFO] Awaiting further instructions..."
+];
+
+let currentMsg = 0;
+let progressValue = 0;
+let progressInterval;
+let typingInterval;
+let breachActive = true;
+
+// Typing effect for terminal output
+function typeMessage(msg, className = "command", callback) {
+    let i = 0;
+    const span = document.createElement("div");
+    span.className = className;
+    output.appendChild(span);
+
+    typingInterval = setInterval(() => {
+        span.textContent += msg[i];
+        i++;
+        if (i >= msg.length) {
+            clearInterval(typingInterval);
+            if (callback) callback();
+        }
+    }, 30 + Math.random() * 40);
+}
+
+// Show next message in terminal
+function showNextMessage() {
+    if (currentMsg < messages.length && breachActive) {
+        let className = "command";
+        if (messages[currentMsg].includes("CRITICAL")) className = "critical";
+        else if (messages[currentMsg].includes("ERROR")) className = "error";
+        else if (messages[currentMsg].includes("WARNING")) className = "warning";
+        else if (messages[currentMsg].includes("SUCCESS")) className = "success";
+        typeMessage(messages[currentMsg], className, () => {
+            currentMsg++;
+            setTimeout(showNextMessage, 600 + Math.random() * 400);
+        });
+    }
+}
+
+// Progress bar animation
+function animateProgress() {
+    progressInterval = setInterval(() => {
+        if (progressValue < 100) {
+            progressValue += Math.random() * 7;
+            if (progressValue > 100) progressValue = 100;
+            progress.style.width = progressValue + "%";
+            if (progressValue < 30) {
+                progressText.textContent = "Scanning for threats...";
+            } else if (progressValue < 60) {
+                progressText.textContent = "Deploying countermeasures...";
+            } else if (progressValue < 90) {
+                progressText.textContent = "Attempting system recovery...";
+            } else {
+                progressText.textContent = "Finalizing emergency protocol...";
+            }
+        } else {
+            clearInterval(progressInterval);
+            progressText.textContent = "Containment protocol complete.";
+            typeMessage("[SUCCESS] Emergency protocol executed.", "success");
+            successSound.play();
+        }
+    }, 500);
+}
+
+// Countermeasure button
+stopButton.onclick = function () {
+    if (breachActive) {
+        breachActive = false;
+        typeMessage("[INFO] Countermeasures activated.", "success");
+        progressText.textContent = "Countermeasures running...";
+        progress.style.width = "100%";
+        successSound.play();
+        setTimeout(() => {
+            typeMessage("[SUCCESS] System secured.", "success");
+        }, 1200);
+    }
+};
+
+// Fullscreen toggle
+fullscreenButton.onclick = function () {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        document.exitFullscreen();
+    }
+};
+
+// Volume control
+volumeSlider.oninput = function () {
+    const vol = parseFloat(volumeSlider.value);
+    [glitchSound, alertSound, breachSound, successSound].forEach(sound => {
+        sound.volume = vol;
+    });
+};
+
+// Glitch effect trigger
+function triggerGlitch() {
+    glitchEffect.style.opacity = "1";
+    glitchEffect.style.animation = "glitch 0.5s";
+    glitchSound.play();
+    setTimeout(() => {
+        glitchEffect.style.opacity = "0";
+        glitchEffect.style.animation = "";
+    }, 500);
+}
+
+// Initial setup
+window.onload = function () {
+    createHexCodes();
+    showNextMessage();
+    animateProgress();
+    breachSound.play();
+    setTimeout(triggerGlitch, 1200);
+    // Optionally, createMatrixRain(); // Uncomment if you want matrix rain effect
+};
+
+</script>
+</body>
+</html>

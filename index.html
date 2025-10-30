@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM SECURITY BREACH</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #0f0;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container {
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .terminal {
+            background-color: rgba(0, 10, 0, 0.9);
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            padding: 20px;
+            height: 80vh;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        .output {
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        /* Add this to your <style> section */
+#fullscreenButton {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    padding: 7px 5px;
+    font-size: 2px;
+    border-radius: 4px;
+    background: #003300;
+    color: #0f0;
+    cursor: pointer;
+}
+        .command {
+            color: #0f0;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+            text-shadow: 0 0 5px #0f0;
+        }
+        
+        .error {
+            color: #f00;
+            animation: blink 0.5s infinite;
+            text-shadow: 0 0 5px #f00;
+        }
+        
+        .warning {
+            color: #ff0;
+            text-shadow: 0 0 5px #ff0;
+        }
+        
+        .success {
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0f0;
+            text-shadow: 0 0 10px #0f0;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 3px;
+            animation: titleGlitch 12s infinite;
+        }
+        
+        .progress-container {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .progress-text {
+            margin-right: 15px;
+            min-width: 180px;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            flex-grow: 1;
+            background-color: #002200;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #0f0, #0a0);
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px #0f0;
+        }
+        
+        .button {
+            background-color: #003300;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+        
+        .button:hover {
+            background-color: #004400;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        
+        /* Animation effects */
+        .scan-line {
+            position: absolute;
+            height: 8px;
+            width: 100%;
+            background: linear-gradient(to bottom, rgba(0,255,0,0.6), transparent);
+            top: 0;
+            animation: scan 3.5s linear infinite;
+            z-index: 5;
+            pointer-events: none;
+        }
+        
+        .glitch-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 15;
+            background: rgba(255, 0, 0, 0.2);
+            mix-blend-mode: lighten;
+        }
+        
+        .matrix-rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.2;
+        }
+        
+        .hacker-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                transparent 0px,
+                rgba(0, 15, 0, 0.1) 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        .hex-code {
+            position: absolute;
+            color: #0f0;
+            font-size: 10px;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 3;
+        }
+        
+        /* Animations */
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        @keyframes titleGlitch {
+            0%, 100% { text-shadow: 0 0 10px #0f0; transform: translate(0); }
+            93% { text-shadow: 0 0 10px #0f0; transform: translate(0); }
+            94% { text-shadow: 5px 5px 0 #f00; transform: translate(-5px, -5px); }
+            95% { text-shadow: -5px -5px 0 #00f; transform: translate(5px, 5px); }
+            96% { text-shadow: 0 0 10px #0f0; transform: translate(0); }
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); opacity: 0; }
+            5% { transform: translate(-5px, -5px); opacity: 0.7; }
+            10% { transform: translate(5px, 5px); opacity: 0.7; }
+            15% { transform: translate(-5px, -5px); opacity: 0.7; }
+            20% { transform: translate(0); opacity: 0; }
+            100% { transform: translate(0); opacity: 0; }
+        }
+        
+        @keyframes slowPulse {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.5; }
+            100% { opacity: 0.3; }
+        }
+        
+        @keyframes quickPulse {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="glitch-effect" id="glitchEffect"></div>
+    <div class="matrix-rain" id="matrixRain"></div>
+    <div class="hacker-overlay"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>SYSTEM SECURITY BREACH</h1>
+            <p>CRITICAL THREAT DETECTED</p>
+            <!-- Add this button inside .container, e.g. after the stop button -->
+<button class="button" id="fullscreenButton">TOGGLE FULLSCREEN</button>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">Initializing scan...</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+        
+        <div class="terminal">
+            <div class="output" id="output"></div>
+        </div>
+        
+        <button class="button" id="stopButton">TERMINATE INTRUSION</button>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const glitchEffect = document.getElementById('glitchEffect');
+        const progress = document.getElementById('progress');
+        const progressText = document.getElementById('progressText');
+        const stopButton = document.getElementById('stopButton');
+        const matrixRain = document.getElementById('matrixRain');
+        
+        // Create matrix rain effect
+        function createMatrixRain() {
+            const characters = '01010101abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@*';
+            const fontSize = 14;
+            const columns = Math.floor(window.innerWidth / fontSize);
+            const drops = [];
+            
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.floor(Math.random() * -100);
+            }
+            
+            function draw() {
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.canvas.width = window.innerWidth;
+                ctx.canvas.height = window.innerHeight;
+                matrixRain.appendChild(ctx.canvas);
+                
+                function rain() {
+                    ctx.fillStyle = 'rgba(0, 10, 0, 0.05)';
+                    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                    
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = `${fontSize}px monospace`;
+                    
+                    for (let i = 0; i < drops.length; i++) {
+                        const text = characters[Math.floor(Math.random() * characters.length)];
+                        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                        
+                        if (drops[i] * fontSize > ctx.canvas.height && Math.random() > 0.975) {
+                            drops[i] = 0;
+                        }
+                        
+                        drops[i]++;
+                    }
+                }
+                
+                setInterval(rain, 33);
+            }
+            
+            draw();
+        }
+        
+        // Create hex codes in background
+        function createHexCodes() {
+            for (let i = 0; i < 50; i++) {
+                const hex = document.createElement('div');
+                hex.className = 'hex-code';
+                hex.textContent = Math.random().toString(16).toUpperCase().substring(2, 10);
+                hex.style.left = `${Math.random() * 100}%`;
+                hex.style.top = `${Math.random() * 100}%`;
+                hex.style.animation = `slowPulse ${5 + Math.random() * 10}s infinite`;
+                document.body.appendChild(hex);
+            }
+        }
+        
+        const messages = [
+            "[INFO] Initializing system penetration...",
+            "[INFO] Bypassing security protocols...",
+            "[INFO] Scanning for vulnerabilities...",
+            "[INFO] Exploiting weak encryption...",
+            "[SUCCESS] Security layer 1 compromised",
+            "[INFO] Accessing kernel memory...",
+            "[INFO] Injecting payload into system processes...",
+            "[WARNING] Detection risk increasing...",
+            "[INFO] Spoofing security certificates...",
+            "[SUCCESS] Security layer 2 compromised",
+            "[INFO] Establishing backdoor access...",
+            "[INFO] Brute forcing admin credentials...",
+            "[SUCCESS] Admin privileges obtained",
+            "[INFO] Accessing confidential data...",
+            "[INFO] Exfiltrating sensitive information...",
+            "[WARNING] System admin alerted to intrusion",
+            "[INFO] Deploying counter-detection measures...",
+            "[INFO] Masking network activity...",
+            "[SUCCESS] Data exfiltration 35% complete",
+            "[ERROR] Network firewall triggered",
+            "[INFO] Rerouting through proxy servers...",
+            "[SUCCESS] Bypass successful - continuing operation",
+            "[INFO] Installing persistent access rootkit...",
+            "[SUCCESS] Rootkit deployed successfully",
+            "[INFO] Covering tracks...",
+            "[SUCCESS] Data exfiltration 72% complete",
+            "[WARNING] System security team investigating",
+            "[INFO] Deploying decoy processes...",
+            "[SUCCESS] Security team diverted",
+            "[INFO] Finalizing data extraction...",
+            "[SUCCESS] Mission complete - all objectives achieved",
+            "[INFO] Preparing for emergency disconnect...",
+            "[ALERT] SYSTEM INTRUSION DETECTED BY SECURITY",
+            "[ALERT] TRACE IN PROGRESS - IMMEDIATE DISCONNECT REQUIRED"
+        ];
+        
+        let messageIndex = 0;
+        let glitchInterval;
+        let progressValue = 0;
+        let isStopped = false;
+        
+        function addCommand(text, type = "normal") {
+            const command = document.createElement('div');
+            command.className = `command ${type}`;
+            command.textContent = text;
+            output.appendChild(command);
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function triggerGlitch() {
+            glitchEffect.style.animation = 'none';
+            setTimeout(() => {
+                glitchEffect.style.animation = 'glitch 0.5s';
+            }, 10);
+            
+            // Also glitch the terminal text slightly
+            output.style.transform = `translate(${Math.random() * 6 - 3}px, ${Math.random() * 6 - 3}px)`;
+            setTimeout(() => {
+                output.style.transform = 'translate(0, 0)';
+            }, 100);
+        }
+        
+        function updateProgress() {
+            progressValue += Math.random() * 3;
+            if (progressValue > 100) progressValue = 100;
+            progress.style.width = progressValue + '%';
+            
+            // Update progress text
+            if (progressValue < 20) {
+                progressText.textContent = "Initializing attack...";
+            } else if (progressValue < 40) {
+                progressText.textContent = "Bypassing security...";
+            } else if (progressValue < 60) {
+                progressText.textContent = "Accessing core systems...";
+            } else if (progressValue < 80) {
+                progressText.textContent = "Exfiltrating data...";
+            } else {
+                progressText.textContent = "Finalizing operation...";
+            }
+        }
+        
+        function simulateHack() {
+            if (isStopped) return;
+            
+            if (messageIndex < messages.length) {
+                let type = "normal";
+                if (messages[messageIndex].includes('[ERROR]') || messages[messageIndex].includes('[ALERT]')) {
+                    type = "error";
+                } else if (messages[messageIndex].includes('[WARNING]')) {
+                    type = "warning";
+                } else if (messages[messageIndex].includes('[SUCCESS]')) {
+                    type = "success";
+                }
+                
+                addCommand(messages[messageIndex], type);
+                
+                // Trigger glitch effect for certain messages
+                if (type === "error" || (type === "normal" && Math.random() > 0.7)) {
+                    triggerGlitch();
+                }
+                
+                messageIndex++;
+                updateProgress();
+                
+                // Random interval between messages for more realism
+                const delay = Math.floor(Math.random() * 1000) + 200;
+                setTimeout(simulateHack, delay);
+            } else {
+                // Restart messages from a random point
+                messageIndex = Math.floor(Math.random() * 15);
+                setTimeout(simulateHack, 1000);
+            }
+        }
+        
+        // Start the simulation
+        setTimeout(() => {
+            createMatrixRain();
+            createHexCodes();
+            simulateHack();
+        }, 1000);
+        
+        // Set up glitch interval
+        glitchInterval = setInterval(triggerGlitch, 4000);
+        
+        // Stop button functionality
+        stopButton.addEventListener('click', () => {
+            isStopped = true;
+            clearInterval(glitchInterval);
+            addCommand("[ACTION] User initiated emergency disconnect", "warning");
+            addCommand("[INFO] Deleting temporary files...", "normal");
+            addCommand("[INFO] Closing backdoor connections...", "normal");
+            addCommand("[INFO] Removing evidence of intrusion...", "normal");
+            
+            setTimeout(() => {
+                progressValue = 100;
+                progress.style.width = '100%';
+                progressText.textContent = "Disconnect complete";
+                addCommand("[SUCCESS] Disconnected successfully", "success");
+                addCommand("[INFO] All traces of intrusion removed", "normal");
+                addCommand("[INFO] It is now safe to close this window", "normal");
+            }, 2000);
+        });
+        
+        // Fullscreen button functionality
+        const fullscreenButton = document.getElementById('fullscreenButton');
+        fullscreenButton.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+        
+        // Automatically enter fullscreen on page load
+        window.addEventListener('load', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+        });
+        
+        // Initial messages
+        addCommand("> dark_nexus.exe --stealth-mode --target=SYSTEM", "normal");
+        addCommand("Initializing advanced penetration protocol...", "normal");
+    </script>
+</body>
+</html>
